@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz of Theory Arena</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .quiz-container {
+            background-color: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+            box-sizing: border-box;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            color: #2c3e50;
+            margin: 0 0 5px 0;
+        }
+
+        .progress {
+            font-size: 14px;
+            color: #7f8c8d;
+            font-weight: 600;
+        }
+
+        .question-box {
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .hint-btn {
+            background-color: transparent;
+            border: none;
+            color: #3498db;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0;
+            margin-bottom: 15px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .hint-btn:hover {
+            text-decoration: underline;
+        }
+
+        .hint-text {
+            display: none;
+            background-color: #e8f4f8;
+            color: #2980b9;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background-color: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 15px;
+            color: #2c3e50;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.3s ease;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #e2e6ea;
+            border-color: #ced4da;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .option-btn.correct {
+            background-color: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .option-btn.wrong {
+            background-color: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .feedback-box {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .feedback-box.correct-bg {
+            background-color: #d4edda;
+            color: #155724;
+            border-left: 5px solid #28a745;
+        }
+
+        .feedback-box.wrong-bg {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-left: 5px solid #dc3545;
+        }
+
+        .next-btn {
+            display: none;
+            width: 100%;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .next-btn:hover {
+            background-color: #2980b9;
+        }
+
+        .result-container {
+            display: none;
+            text-align: center;
+        }
+
+        .result-container h2 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .score-display {
+            font-size: 48px;
+            font-weight: 700;
+            color: #3498db;
+            margin: 20px 0;
+        }
+        
+        .restart-btn {
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            background-color: #27ae60;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <div class="header" id="header">
+            <h1>Quiz of Theory Arena</h1>
+            <div class="progress" id="progress">Question 1 of 10</div>
+        </div>
+
+        <div id="quiz-area">
+            <div class="question-box">
+                <div class="question-text" id="question-text">Loading question...</div>
+                
+                <button class="hint-btn" id="hint-btn" onclick="toggleHint()">💡 Show Hint</button>
+                <div class="hint-text" id="hint-text"></div>
+
+                <div class="options-container" id="options-container">
+                    </div>
+            </div>
+
+            <div class="feedback-box" id="feedback-box">
+                </div>
+
+            <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next Question</button>
+        </div>
+
+        <div class="result-container" id="result-container">
+            <h2>Quest Completed!</h2>
+            <p>You have finished the Theory Arena Trial.</p>
+            <div class="score-display" id="score-display">0/10</div>
+            <p id="result-message" style="margin-bottom: 25px; color: #7f8c8d;"></p>
+            <button class="restart-btn" onclick="location.reload()">Restart Training</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "What is the main purpose of a Narrative Text?",
+                hint: "Ingatlah alasan mengapa kamu suka membaca legenda Banten atau menonton film fiksi tentang pahlawan.",
+                options: [
+                    { text: "To describe how to make something step by step.", rationale: "Fungsi ini adalah milik Procedure Text, bukan cerita masa lalu.", isCorrect: false },
+                    { text: "To entertain the readers and give a moral value.", rationale: "Tepat sekali! Tujuan utama kisah imajinatif adalah menghibur sekaligus menyisipkan pelajaran hidup yang berharga.", isCorrect: true },
+                    { text: "To report a factual news event.", rationale: "Menyampaikan berita faktual adalah fungsi dari News Item Text, sementara naratif bersifat menghibur.", isCorrect: false },
+                    { text: "To explain the process of natural phenomena.", rationale: "Menjelaskan fenomena alam adalah tujuan dari Explanation Text, bukan cerita legenda.", isCorrect: false }
+                ]
+            },
+            {
+                question: "The part of the story that introduces 'Who' the characters are, 'Where' it happens, and 'When' it happens is called...",
+                hint: "Ini adalah titik awal ('The Starting Point') dari peta petualanganmu sebelum konflik muncul.",
+                options: [
+                    { text: "Resolution", rationale: "Bagian ini adalah akhir cerita atau penyelesaian masalah, bukan pengenalan awal.", isCorrect: false },
+                    { text: "Orientation", rationale: "Benar! Bagian ini bertugas mengatur panggung cerita dengan memperkenalkan tokoh, waktu, dan latar tempat.", isCorrect: true },
+                    { text: "Complication", rationale: "Bagian ini adalah tempat di mana masalah atau krisis mulai muncul, terjadi setelah tokoh diperkenalkan.", isCorrect: false },
+                    { text: "Re-orientation", rationale: "Ini adalah kesimpulan atau komentar opsional penulis di akhir cerita, bukan di awal.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Without this part, a story would be boring because there is no problem or crisis for the hero to face. This part is called...",
+                hint: "Bagian ini adalah saat 'monster' terbangun atau rintangan terbesar menghalangi tokoh utama.",
+                options: [
+                    { text: "Complication", rationale: "Tepat! Sebuah krisis sangat penting untuk memicu aksi tokoh dan menggerakkan plot cerita ke depan.", isCorrect: true },
+                    { text: "Orientation", rationale: "Bagian ini hanya mengatur perkenalan awal, belum ada konflik atau masalah yang terjadi di sini.", isCorrect: false },
+                    { text: "Resolution", rationale: "Ini adalah tahap di mana masalah sudah diselesaikan, bukan tahap di mana masalah baru muncul.", isCorrect: false },
+                    { text: "Description", rationale: "Deskripsi hanyalah penjelasan wujud benda atau tokoh, bukan penggerak masalah dalam alur cerita.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Because legends and myths happened a long time ago, what grammar tense must we use?",
+                hint: "Cerita ini sudah berlalu dan tidak terjadi di masa sekarang.",
+                options: [
+                    { text: "Simple Present Tense (Verb 1)", rationale: "Tense ini digunakan untuk kebiasaan atau fakta saat ini, bukan kejadian lampau.", isCorrect: false },
+                    { text: "Future Tense (Will + Verb 1)", rationale: "Tense ini digunakan untuk memprediksi masa depan, bukan menceritakan sejarah atau legenda.", isCorrect: false },
+                    { text: "Present Continuous Tense (is/am/are + Verb-ing)", rationale: "Tense ini menyoroti aktivitas yang sedang berlangsung tepat pada detik ini, bukan di masa lalu.", isCorrect: false },
+                    { text: "Simple Past Tense (Verb 2)", rationale: "Betul! Kata kerja bentuk kedua secara spesifik menandakan bahwa seluruh rangkaian kejadian sudah selesai di masa lampau.", isCorrect: true }
+                ]
+            },
+            {
+                question: "Choose the correct spell (verb) to complete this sentence: 'Datu Awang ... back to his village with a large ship.'",
+                hint: "Cari mantra bahasa masa lalu ('The Magic of the Past') dengan bentuk Regular Verb.",
+                options: [
+                    { text: "sails", rationale: "Kata ini memiliki akhiran -s yang merupakan ciri khas present tense untuk menceritakan rutinitas.", isCorrect: false },
+                    { text: "sailed", rationale: "Tepat! Akhiran -ed menandakan ini adalah Verb 2 (Past Tense) yang tepat untuk menceritakan aksi di masa lalu.", isCorrect: true },
+                    { text: "sailing", rationale: "Kata berakhiran -ing membutuhkan to be (was/were) untuk menjadi past continuous, tidak bisa berdiri sendiri di sini.", isCorrect: false },
+                    { text: "sail", rationale: "Ini adalah kata kerja dasar (Verb 1) yang tidak cocok untuk teks yang bersetting di masa lampau.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Words like 'Once upon a time', 'Long ago', and 'One misty night' are used to open the time portals. They are called...",
+                hint: "Kata-kata ini memberikan keterangan spesifik tentang latar waktu cerita.",
+                options: [
+                    { text: "Time Conjunctions", rationale: "Ini adalah kata sambung (seperti 'then' atau 'suddenly') yang merangkai urutan aksi, bukan pembuka latar waktu.", isCorrect: false },
+                    { text: "Action Verbs", rationale: "Frasa tersebut sama sekali tidak mengandung kata kerja fisik.", isCorrect: false },
+                    { text: "Adverbs of Time", rationale: "Benar sekali! Frasa ini secara khusus berfungsi memberikan keterangan waktu kapan sebuah dongeng atau legenda dimulai.", isCorrect: true },
+                    { text: "Direct Speech", rationale: "Frasa ini adalah narasi penulis, bukan dialog langsung yang diucapkan oleh tokoh.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Which of the following words is an example of an Action Verb (Physical Combat)?",
+                hint: "Cari kata yang menunjukkan gerakan fisik yang nyata dan bisa kamu lihat dengan mata.",
+                options: [
+                    { text: "understood", rationale: "Ini adalah kata kerja mental (pikiran), kamu tidak bisa melihat wujud fisik dari tindakan 'memahami'.", isCorrect: false },
+                    { text: "believed", rationale: "Kata ini menunjukkan keyakinan di dalam pikiran, bukan sebuah gerakan aksi fisik.", isCorrect: false },
+                    { text: "fought", rationale: "Hebat! Kata ini menunjukkan tindakan fisik bertarung secara langsung yang bisa diamati.", isCorrect: true },
+                    { text: "thought", rationale: "Ini adalah proses berpikir di dalam otak, bukan sebuah tindakan atau aksi yang melibatkan gerakan tubuh.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Quotation marks (\") are used in a sentence like 'I will protect you!' to show...",
+                hint: "Ini adalah gema atau suara asli dari karakter, persis seperti yang mereka ucapkan.",
+                options: [
+                    { text: "Time Conjunctions", rationale: "Tanda kutip tidak memiliki fungsi untuk merangkai urutan waktu sebuah kejadian.", isCorrect: false },
+                    { text: "Direct Speech", rationale: "Benar! Tanda kutip digunakan penulis untuk menangkap ucapan langsung dari tokoh agar cerita terasa lebih hidup.", isCorrect: true },
+                    { text: "Orientation", rationale: "Dialog bisa muncul di bagian mana saja, bukan hanya di bagian pengenalan.", isCorrect: false },
+                    { text: "Moral Value", rationale: "Meski kadang dialog memuat pesan moral, fungsi utama tanda kutip adalah menandai ucapan langsung.", isCorrect: false }
+                ]
+            },
+            {
+                question: "If you want to quickly find a specific name like 'Putri Cadasari' in the text without reading every word, you should use the strategy of...",
+                hint: "Taktik ini menuntutmu menggunakan mata seperti radar untuk mengunci target informasi tertentu.",
+                options: [
+                    { text: "Skimming", rationale: "Teknik ini digunakan untuk terbang cepat mengambil ide pokok (main idea) suatu paragraf, bukan mencari kata spesifik.", isCorrect: false },
+                    { text: "Scanning", rationale: "Tepat! Teknik ini berfokus pada melacak kata kunci tertentu dengan cepat dari sekumpulan teks panjang.", isCorrect: true },
+                    { text: "Mind Reading", rationale: "Strategi ini digunakan untuk mencari makna tersirat, bukan mencari data nama secara cepat.", isCorrect: false },
+                    { text: "Translating", rationale: "Menerjemahkan kata per kata justru akan membuang waktu dan berlawanan dengan konsep membaca cepat.", isCorrect: false }
+                ]
+            },
+            {
+                question: "What do we call 'The Ultimate Relic' or the life lesson that the author hides at the end of the story?",
+                hint: "Ini adalah harta karun paling berharga yang bisa dibawa pulang oleh pembaca dari akibat tindakan tokoh utama.",
+                options: [
+                    { text: "Complication", rationale: "Ini adalah masalah atau krisis di tengah cerita, bukan pelajaran hidup di akhir.", isCorrect: false },
+                    { text: "Resolution", rationale: "Meskipun ini adalah akhir cerita, resolusi merujuk pada penyelesaian masalah, bukan pesan yang disampaikannya.", isCorrect: false },
+                    { text: "Orientation", rationale: "Ini adalah latar pembuka, terlalu dini untuk memberikan pesan dari keseluruhan kisah.", isCorrect: false },
+                    { text: "Moral Value", rationale: "Luar biasa! Ini adalah inti atau filosofi utama dari cerita yang diharapkan dapat mengubah perspektif atau sikap pembaca.", isCorrect: true }
+                ]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        const questionText = document.getElementById("question-text");
+        const optionsContainer = document.getElementById("options-container");
+        const progressText = document.getElementById("progress");
+        const hintBtn = document.getElementById("hint-btn");
+        const hintText = document.getElementById("hint-text");
+        const feedbackBox = document.getElementById("feedback-box");
+        const nextBtn = document.getElementById("next-btn");
+        const quizArea = document.getElementById("quiz-area");
+        const headerArea = document.getElementById("header");
+        const resultContainer = document.getElementById("result-container");
+        const scoreDisplay = document.getElementById("score-display");
+        const resultMessage = document.getElementById("result-message");
+
+        function loadQuestion() {
+            // Reset state
+            feedbackBox.style.display = "none";
+            nextBtn.style.display = "none";
+            hintText.style.display = "none";
+            hintBtn.style.display = "inline-flex";
+            optionsContainer.innerHTML = "";
+            feedbackBox.className = "feedback-box";
+
+            const currentData = quizData[currentQuestionIndex];
+            
+            // Set Text
+            progressText.innerText = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+            questionText.innerText = currentData.question;
+            hintText.innerText = `Hint: ${currentData.hint}`;
+
+            // Create Options
+            currentData.options.forEach((option, index) => {
+                const button = document.createElement("button");
+                button.innerText = option.text;
+                button.classList.add("option-btn");
+                button.onclick = () => selectAnswer(index, button);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function toggleHint() {
+            if (hintText.style.display === "none" || hintText.style.display === "") {
+                hintText.style.display = "block";
+            } else {
+                hintText.style.display = "none";
+            }
+        }
+
+        function selectAnswer(selectedIndex, selectedButton) {
+            const currentData = quizData[currentQuestionIndex];
+            const isCorrect = currentData.options[selectedIndex].isCorrect;
+            const rationale = currentData.options[selectedIndex].rationale;
+
+            // Disable all buttons
+            const allButtons = optionsContainer.querySelectorAll(".option-btn");
+            allButtons.forEach(btn => btn.disabled = true);
+
+            // Highlight answers
+            if (isCorrect) {
+                selectedButton.classList.add("correct");
+                score++;
+                feedbackBox.classList.add("correct-bg");
+                feedbackBox.innerHTML = `<strong>Correct!</strong> <br> ${rationale}`;
+            } else {
+                selectedButton.classList.add("wrong");
+                feedbackBox.classList.add("wrong-bg");
+                feedbackBox.innerHTML = `<strong>Incorrect.</strong> <br> ${rationale}`;
+                
+                // Highlight the correct one too
+                const correctIndex = currentData.options.findIndex(opt => opt.isCorrect);
+                allButtons[correctIndex].classList.add("correct");
+            }
+
+            // Show feedback and next button
+            feedbackBox.style.display = "block";
+            
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.innerText = "Finish Training";
+            }
+            nextBtn.style.display = "block";
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizArea.style.display = "none";
+            headerArea.style.display = "none";
+            resultContainer.style.display = "block";
+            
+            scoreDisplay.innerText = `${score} / ${quizData.length}`;
+            
+            if (score === quizData.length) {
+                resultMessage.innerText = "Perfect! You are a true Master Guardian. The Story Map awaits you!";
+            } else if (score >= quizData.length / 2) {
+                resultMessage.innerText = "Great job! You have a solid foundation. Keep your Guardian's Eye sharp!";
+            } else {
+                resultMessage.innerText = "Don't give up! Review the ancient spells in the Theory Arena and try again.";
+            }
+        }
+
+        // Initialize first question
+        loadQuestion();
+    </script>
+</body>
+</html>
